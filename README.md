@@ -1,69 +1,112 @@
-# GymSuite
+<p align="center">
+  <img src="shell/icons/icon-192.png" width="100">
+</p>
 
-GymReco 與 GymStats 的單一入口 PWA。加入主畫面後，兩個 App 在同一個容器裡共用資料：在 GymReco 記錄的訓練，GymStats 會即時讀到，不需要匯出匯入。
+<h1 align="center"> GymSuite </h1>
 
-A single home-screen PWA that bundles GymReco and GymStats. Inside GymSuite both apps share the same storage, so GymStats reads your GymReco workouts live — no export/import needed.
+<h5 align="center">
+  Your workouts. Your progress. One suite.
+</h5>
 
-**▶ 開啟 GymSuite / Open GymSuite：https://rubychenhaii.github.io/gymsuite/**
+<p align="center">
+  <a href="./README.md">English</a> /
+  <a href="./README.zh-TW.md">繁體中文</a>
+</p>
 
-iPhone：用 Safari 開啟上面的網址 → 分享 → 加入主畫面。
-iPhone: open the link in Safari → Share → Add to Home Screen.
+## What is GymSuite?
 
-## 包含的 App / Included apps
+GymSuite brings [GymReco](https://github.com/RubyChenHaii/gymreco) and [GymStats](https://github.com/RubyChenHaii/gymstats) together in a single Progressive Web App. 
 
-| App | 說明 | Repo | 授權 / License |
-|---|---|---|---|
-| GymReco | 健身紀錄 / Workout log | https://github.com/RubyChenHaii/gymreco | MIT |
-| GymStats | 統計與成就 / Stats & medals | https://github.com/RubyChenHaii/gymstats | 程式碼 GPL-3.0-or-later；圖片與美術素材 CC BY-NC 4.0 |
+Record your workouts with GymReco,
 
-兩個 App 也各自有獨立的 PWA，持續獨立維護。
-Both apps are also available as standalone PWAs and are maintained independently.
+And Explore your training history, statistics, and achievements with GymStats — all within the same app environment.
 
-## 注意事項 / Notes
+By sharing the same local storage, GymStats can access workout records created in GymReco without manual export or import.
 
-- **GymSuite 的資料和獨立版 App 是分開的。** 主畫面上的 GymSuite、GymReco、GymStats 各自有獨立的儲存空間。要把資料搬進 GymSuite：在原本的 GymReco 匯出備份 → 在 GymSuite 裡的 GymReco 匯入。
-- **刪除主畫面的 GymSuite 會一併刪除它裡面的資料**，刪除前請先在 GymSuite 裡的 GymReco 匯出備份。
-- 子 App 的「回到 GymSuite」在各 App 的 About／設定裡。
-- GymSuite data is separate from the standalone apps. To move your data in, export a backup from your standalone GymReco and import it into GymReco inside GymSuite. Removing GymSuite from the home screen deletes its data — export first.
+**Record once. Analyze anytime.**
 
-## 結構 / Structure
+## Live Demo
+
+Open with iPhone Safari or Android Chrome:
+
+👉 https://rubychenhaii.github.io/gymsuite/
+
+Then: **Share → Add to Home Screen** for full-screen experience.
+
+## Included Apps
+
+GymSuite integrates GymReco and GymStats using Git Submodules, allowing those projects to remain independently maintained while providing a unified experience.
+
+| App                                                 | Description                            | Repository                               |
+| --------------------------------------------------- | -------------------------------------- | ---------------------------------------- |
+| <img src="shell/icons/app-gymreco.png" width="50">  | **GymReco**：Workout logs              | https://github.com/RubyChenHaii/gymreco  |
+| <img src="shell/icons/app-gymstats.png" width="50"> | **GymStats**：Analytics & achievements | https://github.com/RubyChenHaii/gymstats |
+
+GymReco and GymStats are also available as independent Progressive Web Apps.
+
+They continue to be developed and maintained separately, allowing users to choose between standalone apps and the integrated GymSuite experience.
+
+## Data & Privacy
+
+GymSuite stores workout data locally on your device. 
+
+**Within GymSuite**, GymReco and GymStats share the same storage environment, allowing workout records to be accessed by both apps.
+
+- No account required.
+
+- No cloud database or server-side workout storage.
+
+- Workout records remain on your device.
+
+- GymStats reads workout data recorded through GymReco.
+
+Your data is not automatically synced across devices.
+
+## Data Migration & Backup
+
+GymSuite, GymReco, and GymStats standalone apps use separate storage environments.
+
+**Existing records from standalone GymReco and GymStats are not automatically transferred to GymSuite.**
+
+To migrate your data:
+
+1. Export your workout backup from standalone GymReco.
+
+2. Open GymReco inside GymSuite.
+
+3. Import your backup file.
+
+**Important:** Removing GymSuite from your Home Screen may permanently delete the data stored inside it. Export a backup before removing the app.
+
+## Structure
 
 ```
 gymsuite/
-├─ apps/            git submodules（gymreco、gymstats，追蹤各自的 main）
-├─ shell/           入口頁（純 HTML／CSS／JS）、Service Worker、manifest、icons
+├─ apps/            git submodules (gymreco, gymstats）
+├─ shell/           Entry, Service Worker, manifest, icons
 ├─ scripts/
-│  ├─ build.js      子 App 用子路徑 build（REACT_APP_SUITE_URL=/gymsuite/）＋組裝 dist/
-│  └─ deploy.js     把 dist/ 強制推成 gh-pages 分支
+│  ├─ build.js
+│  └─ deploy.js
 └─ package.json
 ```
 
-- main：原始碼與 submodule 指標；gh-pages：部署成品（每次整個覆蓋）。
-- 子 App 在 `/gymsuite/gymreco/`、`/gymsuite/gymstats/`，各自有自己的 Service Worker 與快取；外殼的快取命名為 `gymsuite:/gymsuite/:<版本>`。
+## Development
 
-## 開發 / Development
-
-初次設定 / First-time setup:
+First-time setup:
 
 ```
 git clone --recurse-submodules https://github.com/RubyChenHaii/gymsuite.git
 cd gymsuite
 ```
 
-更新與部署（一行）/ Update & deploy (one command):
+Update & deploy (one command):
 
 ```
 npm run release
 ```
 
-會依序：把 submodule 更新到 GymReco、GymStats 各自 main 的最新版 → commit 並 push main → build 兩個子 App、組裝外殼 → 推到 gh-pages。
-請先在 GymReco、GymStats 各自執行 `npm run release`，讓它們的 main 是最新的。
+## License
 
-個別指令 / Individual scripts: `npm run update`（只更新 submodule）、`npm run build`（只組裝 dist/）、`npm run deploy`（build＋推 gh-pages）。
+The GymSuite shell and scripts are [MIT-licensed](https://github.com/RubyChenHaii/gymsuite/blob/main/LICENSE). 
 
-## 授權 / License
-
-GymSuite 本體（`shell/`、`scripts/` 與根目錄設定檔）採用 [MIT](LICENSE)。
-`apps/` 底下的 GymReco 與 GymStats 是獨立專案，依各自的授權。
-
-The GymSuite shell and scripts are MIT-licensed. GymReco and GymStats under `apps/` are separate projects under their own licenses.
+GymReco and GymStats under `apps/` are separate projects under their own licenses.
