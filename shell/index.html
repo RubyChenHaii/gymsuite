@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="GymSuite" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="icon" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>GymSuite</title>
+  <style>
+    :root { --fg:#111; --dim:#6B6B70; --bg:#F2F2F7; --card:#FFF; --line:#E2E2E6; --accent:#007AFF; }
+    @media (prefers-color-scheme: dark) { :root { --fg:#EEE; --dim:#98989F; --bg:#000; --card:#1C1C1E; --line:#2C2C2E; } }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin:0; font-family:-apple-system,system-ui,sans-serif; background:var(--bg); color:var(--fg);
+           padding: calc(env(safe-area-inset-top) + 20px) calc(env(safe-area-inset-right) + 16px)
+                    calc(env(safe-area-inset-bottom) + 20px) calc(env(safe-area-inset-left) + 16px); }
+    main { max-width: 520px; margin: 0 auto; }
+    h1 { font-size:30px; font-weight:700; margin:12px 4px 20px; letter-spacing:-0.5px; }
+    .apps { display:grid; gap:12px; }
+    a.app { display:flex; align-items:center; gap:14px; background:var(--card); color:var(--fg); text-decoration:none;
+            border-radius:16px; padding:16px; border:1px solid var(--line); transition: transform .1s, opacity .1s; }
+    a.app:active { transform: scale(0.98); opacity: .7; }
+    a.app img { width:56px; height:56px; border-radius:13px; flex:none; background:var(--line); object-fit:cover; }
+    a.app .name { font-size:18px; font-weight:600; }
+    a.app .desc { font-size:13px; color:var(--dim); margin-top:3px; }
+    a.app .chev { margin-left:auto; color:var(--dim); font-size:22px; line-height:1; }
+    details { margin-top:32px; font-size:13px; color:var(--dim); }
+    summary { cursor:pointer; padding:4px; }
+    .card { background:var(--card); border-radius:12px; padding:12px 16px; border:1px solid var(--line); color:var(--fg);
+            margin-top:8px; line-height:1.6; word-break:break-all; }
+    button { font:inherit; padding:8px 14px; border-radius:8px; border:1px solid var(--accent);
+             background:transparent; color:var(--accent); margin-top:10px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>GymSuite</h1>
+    <nav class="apps">
+      <a class="app" href="./gymreco/">
+        <img src="./icons/app-gymreco.png" alt="" />
+        <div><div class="name">GymReco</div><div class="desc" data-t="gymreco"></div></div>
+        <span class="chev">›</span>
+      </a>
+      <a class="app" href="./gymstats/">
+        <img src="./icons/app-gymstats.png" alt="" />
+        <div><div class="name">GymStats</div><div class="desc" data-t="gymstats"></div></div>
+        <span class="chev">›</span>
+      </a>
+    </nav>
+
+    <details id="diagBox">
+      <summary data-t="diag"></summary>
+      <div class="card" id="diag">…</div>
+      <button type="button" id="refresh" data-t="refresh"></button>
+    </details>
+  </main>
+
+  <script>
+    // ---- 文字（依瀏覽器語言）----
+    const zh = (navigator.language || "").toLowerCase().startsWith("zh");
+    const T = zh
+      ? { gymreco: "健身紀錄", gymstats: "統計與成就", diag: "診斷資訊", refresh: "重新偵測" }
+      : { gymreco: "Workout log", gymstats: "Stats & medals", diag: "Diagnostics", refresh: "Refresh" };
+    document.documentElement.lang = zh ? "zh-Hant" : "en";
+    document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = T[el.dataset.t]; });
+
+    // ---- 開啟子 App：location.replace()，不留上一頁紀錄 ----
+    document.querySelectorAll("a.app").forEach((a) => {
+      a.addEventListener("click", (e) => { e.preventDefault(); location.replace(a.href); });
+    });
+    // 圖示缺檔時保留色塊、不顯示破圖
+    document.querySelectorAll("a.app img").forEach((img) => {
+      img.addEventListener("error", () => { img.removeAttribute("src"); });
+    });
+
+    // ---- 診斷（只讀不寫，不碰 wt_、gs_）；展開時才偵測 ----
+    const out = document.getElementById("diag");
+    const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;" }[c]));
+    async function probe() {
+      const lines = [];
+      const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+      lines.push("開啟方式：" + (standalone ? "standalone（主畫面 App）" : "瀏覽器分頁"));
+      try {
+        let wt = 0, wtBytes = 0, gs = 0;
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i) || "";
+          if (k.startsWith("wt_")) { wt++; wtBytes += (k.length + (localStorage.getItem(k) || "").length) * 2; }
+          else if (k.startsWith("gs_")) gs++;
+        }
+        lines.push(`wt_：${wt} 個 key，約 ${(wtBytes / 1024).toFixed(1)} KB；gs_：${gs} 個 key`);
+        const w = localStorage.getItem("wt_workouts");
+        if (w) { try { lines.push("wt_workouts：" + JSON.parse(w).length + " 筆訓練"); } catch { lines.push("wt_workouts：無法解析"); } }
+      } catch { lines.push("無法讀取 localStorage"); }
+      try {
+        const keys = await caches.keys();
+        lines.push("Cache Storage（" + keys.length + "）：");
+        keys.forEach((k) => lines.push("　• " + k));
+      } catch { lines.push("無法讀取 Cache Storage"); }
+      try {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        lines.push("Service Worker（" + regs.length + "）：");
+        regs.forEach((r) => lines.push("　• " + new URL(r.scope).pathname + (r.active ? "" : "（尚未啟用）")));
+      } catch { lines.push("無法讀取 Service Worker"); }
+      out.innerHTML = lines.map(esc).join("<br>");
+    }
+    const box = document.getElementById("diagBox");
+    box.addEventListener("toggle", () => { if (box.open) probe(); });
+    document.getElementById("refresh").onclick = probe;
+
+    // ---- Service Worker ----
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+        .catch((e) => console.warn("[gymsuite] SW 註冊失敗：", e));
+    }
+  </script>
+</body>
+</html>

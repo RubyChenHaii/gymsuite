@@ -1,0 +1,8 @@
+[submodule "apps/gymreco"]
+	path = apps/gymreco
+	url = https://github.com/RubyChenHaii/gymreco
+	branch = main
+[submodule "apps/gymstats"]
+	path = apps/gymstats
+	url = https://github.com/RubyChenHaii/gymstats
+	branch = main

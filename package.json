@@ -1,0 +1,16 @@
+{
+  "name": "gymsuite",
+  "version": "0.1.0",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "homepage": "https://rubychenhaii.github.io/gymsuite",
+  "scripts": {
+    "update": "git submodule update --init --remote",
+    "build": "node scripts/build.js",
+    "predeploy": "npm run build",
+    "deploy": "gh-pages -d dist --nojekyll"
+  },
+  "devDependencies": {
+    "gh-pages": "^6.3.0"
+  }
+}
