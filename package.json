@@ -5,7 +5,7 @@
   "license": "MIT",
   "homepage": "https://rubychenhaii.github.io/gymsuite",
   "scripts": {
-        "update": "git submodule update --init --remote --force",
+    "update": "git submodule update --init --remote --force",
     "build": "node scripts/build.js",
     "deploy": "npm run build && node scripts/deploy.js",
     "release": "npm run update && git add . && (git commit -m updates || true) && git push && npm run deploy"
