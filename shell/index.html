@@ -21,7 +21,11 @@
            padding: calc(env(safe-area-inset-top) + 20px) calc(env(safe-area-inset-right) + 16px)
                     calc(env(safe-area-inset-bottom) + 20px) calc(env(safe-area-inset-left) + 16px); }
     main { max-width: 520px; margin: 0 auto; }
-    h1 { font-size:30px; font-weight:700; margin:12px 4px 20px; letter-spacing:-0.5px; }
+    header { display:flex; align-items:center; justify-content:space-between; margin:12px 4px 20px; }
+    h1 { font-size:30px; font-weight:700; margin:0; letter-spacing:-0.5px; }
+    .lang { font:inherit; font-size:14px; font-weight:600; min-width:44px; padding:6px 12px; border-radius:999px;
+            border:1px solid var(--line); background:var(--card); color:var(--accent); cursor:pointer; }
+    .lang:active { opacity:.6; }
     .apps { display:grid; gap:12px; }
     a.app { display:flex; align-items:center; gap:14px; background:var(--card); color:var(--fg); text-decoration:none;
             border-radius:16px; padding:16px; border:1px solid var(--line); transition: transform .1s, opacity .1s; }
@@ -34,13 +38,16 @@
     summary { cursor:pointer; padding:4px; }
     .card { background:var(--card); border-radius:12px; padding:12px 16px; border:1px solid var(--line); color:var(--fg);
             margin-top:8px; line-height:1.6; word-break:break-all; }
-    button { font:inherit; padding:8px 14px; border-radius:8px; border:1px solid var(--accent);
-             background:transparent; color:var(--accent); margin-top:10px; }
+    button.refresh { font:inherit; padding:8px 14px; border-radius:8px; border:1px solid var(--accent);
+                     background:transparent; color:var(--accent); margin-top:10px; }
   </style>
 </head>
 <body>
   <main>
-    <h1>GymSuite</h1>
+    <header>
+      <h1>GymSuite</h1>
+      <button type="button" class="lang" id="langBtn" data-t="langBtn" data-t-label="langLabel"></button>
+    </header>
     <nav class="apps">
       <a class="app" href="./gymreco/">
         <img src="./icons/app-gymreco.png" alt="" />
@@ -57,18 +64,58 @@
     <details id="diagBox">
       <summary data-t="diag"></summary>
       <div class="card" id="diag">…</div>
-      <button type="button" id="refresh" data-t="refresh"></button>
+      <button type="button" class="refresh" id="refresh" data-t="refresh"></button>
     </details>
   </main>
 
   <script>
-    // ---- 文字（依瀏覽器語言）----
-    const zh = (navigator.language || "").toLowerCase().startsWith("zh");
-    const T = zh
-      ? { gymreco: "健身紀錄", gymstats: "統計與成就", diag: "診斷資訊", refresh: "重新偵測" }
-      : { gymreco: "Workout log", gymstats: "Stats & medals", diag: "Diagnostics", refresh: "Refresh" };
-    document.documentElement.lang = zh ? "zh-Hant" : "en";
-    document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = T[el.dataset.t]; });
+    // ---- 語言：偏好存 gymsuite_lang（和子 App 的 gs_lang／wt_lang 分開）；沒存過時依瀏覽器語言 ----
+    const LANG_KEY = "gymsuite_lang";
+    const readLang = () => {
+      try { const s = localStorage.getItem(LANG_KEY); if (s === "zh" || s === "en") return s; } catch { /* 略過 */ }
+      return (navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en";
+    };
+    let lang = readLang();
+
+    // 新增字串時 zh 與 en 兩邊都要有同樣的 key
+    const T = {
+      zh: {
+        langBtn: "EN", langLabel: "Switch to English",
+        gymreco: "健身紀錄", gymstats: "統計與成就",
+        diag: "診斷資訊", refresh: "重新偵測",
+        mode: (s) => "開啟方式：" + (s ? "standalone（主畫面 App）" : "瀏覽器分頁"),
+        storage: (wt, kb, gs) => `wt_：${wt} 個 key，約 ${kb} KB；gs_：${gs} 個 key`,
+        workouts: (n) => `wt_workouts：${n} 筆訓練`, workoutsBad: "wt_workouts：無法解析",
+        noStorage: "無法讀取 localStorage",
+        caches: (n) => `Cache Storage（${n}）：`, noCaches: "無法讀取 Cache Storage",
+        sws: (n) => `Service Worker（${n}）：`, swInactive: "（尚未啟用）", noSws: "無法讀取 Service Worker",
+      },
+      en: {
+        langBtn: "中", langLabel: "切換成中文",
+        gymreco: "Workout log", gymstats: "Stats & medals",
+        diag: "Diagnostics", refresh: "Refresh",
+        mode: (s) => "Opened as: " + (s ? "standalone (home screen app)" : "browser tab"),
+        storage: (wt, kb, gs) => `wt_: ${wt} keys, about ${kb} KB; gs_: ${gs} keys`,
+        workouts: (n) => `wt_workouts: ${n} workouts`, workoutsBad: "wt_workouts: can't be parsed",
+        noStorage: "Can't read localStorage",
+        caches: (n) => `Cache Storage (${n}):`, noCaches: "Can't read Cache Storage",
+        sws: (n) => `Service Worker (${n}):`, swInactive: " (not active yet)", noSws: "Can't read Service Worker",
+      },
+    };
+
+    const box = document.getElementById("diagBox");
+    function applyLang() {
+      const t = T[lang];
+      document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
+      document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = t[el.dataset.t]; });
+      document.querySelectorAll("[data-t-label]").forEach((el) => { el.setAttribute("aria-label", t[el.dataset.tLabel]); });
+      if (box.open) probe();
+    }
+    document.getElementById("langBtn").addEventListener("click", () => {
+      lang = lang === "zh" ? "en" : "zh";
+      try { localStorage.setItem(LANG_KEY, lang); } catch { /* 略過 */ }
+      applyLang();
+    });
 
     // ---- 開啟子 App：location.replace()，不留上一頁紀錄 ----
     document.querySelectorAll("a.app").forEach((a) => {
@@ -83,9 +130,10 @@
     const out = document.getElementById("diag");
     const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;" }[c]));
     async function probe() {
+      const t = T[lang];
       const lines = [];
       const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-      lines.push("開啟方式：" + (standalone ? "standalone（主畫面 App）" : "瀏覽器分頁"));
+      lines.push(t.mode(standalone));
       try {
         let wt = 0, wtBytes = 0, gs = 0;
         for (let i = 0; i < localStorage.length; i++) {
@@ -93,25 +141,26 @@
           if (k.startsWith("wt_")) { wt++; wtBytes += (k.length + (localStorage.getItem(k) || "").length) * 2; }
           else if (k.startsWith("gs_")) gs++;
         }
-        lines.push(`wt_：${wt} 個 key，約 ${(wtBytes / 1024).toFixed(1)} KB；gs_：${gs} 個 key`);
+        lines.push(t.storage(wt, (wtBytes / 1024).toFixed(1), gs));
         const w = localStorage.getItem("wt_workouts");
-        if (w) { try { lines.push("wt_workouts：" + JSON.parse(w).length + " 筆訓練"); } catch { lines.push("wt_workouts：無法解析"); } }
-      } catch { lines.push("無法讀取 localStorage"); }
+        if (w) { try { lines.push(t.workouts(JSON.parse(w).length)); } catch { lines.push(t.workoutsBad); } }
+      } catch { lines.push(t.noStorage); }
       try {
         const keys = await caches.keys();
-        lines.push("Cache Storage（" + keys.length + "）：");
+        lines.push(t.caches(keys.length));
         keys.forEach((k) => lines.push("　• " + k));
-      } catch { lines.push("無法讀取 Cache Storage"); }
+      } catch { lines.push(t.noCaches); }
       try {
         const regs = await navigator.serviceWorker.getRegistrations();
-        lines.push("Service Worker（" + regs.length + "）：");
-        regs.forEach((r) => lines.push("　• " + new URL(r.scope).pathname + (r.active ? "" : "（尚未啟用）")));
-      } catch { lines.push("無法讀取 Service Worker"); }
+        lines.push(t.sws(regs.length));
+        regs.forEach((r) => lines.push("　• " + new URL(r.scope).pathname + (r.active ? "" : t.swInactive)));
+      } catch { lines.push(t.noSws); }
       out.innerHTML = lines.map(esc).join("<br>");
     }
-    const box = document.getElementById("diagBox");
     box.addEventListener("toggle", () => { if (box.open) probe(); });
     document.getElementById("refresh").onclick = probe;
+
+    applyLang();
 
     // ---- Service Worker ----
     if ("serviceWorker" in navigator) {
