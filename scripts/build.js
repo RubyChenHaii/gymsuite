@@ -81,9 +81,11 @@ if (!fs.existsSync(path.join(SHELL, "index.html"))) fail("找不到 shell/index.
 const builds = APPS.map((id) => [id, buildApp(id)]);
 
 // ---- 2. 組裝 dist/ ----
+// 隱藏檔（.DS_Store 等）不複製
+const noHidden = (src) => !path.basename(src).startsWith(".");
 fs.rmSync(DIST, { recursive: true, force: true });
-fs.cpSync(SHELL, DIST, { recursive: true });
-for (const [id, out] of builds) fs.cpSync(out, path.join(DIST, id), { recursive: true });
+fs.cpSync(SHELL, DIST, { recursive: true, filter: noHidden });
+for (const [id, out] of builds) fs.cpSync(out, path.join(DIST, id), { recursive: true, filter: noHidden });
 fs.writeFileSync(path.join(DIST, ".nojekyll"), "");
 
 // ---- 3. 外殼 SW 的預先快取清單與版本 ----

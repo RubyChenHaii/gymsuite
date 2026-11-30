@@ -2,15 +2,12 @@
   "name": "gymsuite",
   "version": "0.1.0",
   "private": true,
-  "license": "GPL-3.0-or-later",
+  "license": "MIT",
   "homepage": "https://rubychenhaii.github.io/gymsuite",
   "scripts": {
-    "update": "git submodule update --init --remote",
+        "update": "git submodule update --init --remote --force",
     "build": "node scripts/build.js",
-    "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist --nojekyll"
-  },
-  "devDependencies": {
-    "gh-pages": "^6.3.0"
+    "deploy": "npm run build && node scripts/deploy.js",
+    "release": "npm run update && git add . && (git commit -m updates || true) && git push && npm run deploy"
   }
 }
