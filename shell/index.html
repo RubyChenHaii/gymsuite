@@ -118,8 +118,10 @@
     });
 
     // ---- 開啟子 App：location.replace()，不留上一頁紀錄 ----
+    // 被嵌進 iframe（例如作品集網站的 demo）時，帶上 ?embed=1，GymReco 才不會畫模擬 iPhone 外框
+    const embedded = (() => { try { return window.self !== window.top; } catch { return true; } })();
     document.querySelectorAll("a.app").forEach((a) => {
-      a.addEventListener("click", (e) => { e.preventDefault(); location.replace(a.href); });
+      a.addEventListener("click", (e) => { e.preventDefault(); location.replace(embedded ? a.href + "?embed=1" : a.href); });
     });
     // 圖示缺檔時保留色塊、不顯示破圖
     document.querySelectorAll("a.app img").forEach((img) => {
