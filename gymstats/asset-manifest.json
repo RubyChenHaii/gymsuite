@@ -1,0 +1,13 @@
+{
+  "files": {
+    "main.css": "/gymsuite/gymstats/static/css/main.b822e147.css",
+    "main.js": "/gymsuite/gymstats/static/js/main.b665d56a.js",
+    "index.html": "/gymsuite/gymstats/index.html",
+    "main.b822e147.css.map": "/gymsuite/gymstats/static/css/main.b822e147.css.map",
+    "main.b665d56a.js.map": "/gymsuite/gymstats/static/js/main.b665d56a.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.b822e147.css",
+    "static/js/main.b665d56a.js"
+  ]
+}
