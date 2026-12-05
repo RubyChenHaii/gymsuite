@@ -5,7 +5,7 @@
 <h1 align="center"> GymSuite </h1>
 
 <h5 align="center">
-  紀錄運動、分析表現，一個App內完成。
+  紀錄運動、分析表現，一個App內完成。真水。
 </h5>
 
 <p align="center">
