@@ -107,6 +107,13 @@ npm run release
 
 ## License
 
-The GymSuite shell and scripts are [MIT-licensed](https://github.com/RubyChenHaii/gymsuite/blob/main/LICENSE). 
+GymSuite uses separate licenses for source code and original visual assets:
+
+| Content                                       | License                                                                   |
+| --------------------------------------------- | ------------------------------------------------------------------------- |
+| Source code, scripts, and configuration files | [MIT License](https://github.com/RubyChenHaii/gymsuite/blob/main/LICENSE) |
+| Original icons, logos, and visual artwork     | [CC BY-NC 4.0](./LICENSE-ASSETS.md)                                       |
+
+**Note:** Earlier versions of GymSuite were distributed under the MIT License without an explicit exclusion for visual assets. See [LICENSE-ASSETS.md](LICENSE-ASSETS.md) for details regarding the updated licensing terms.
 
 GymReco and GymStats under `apps/` are separate projects under their own licenses.

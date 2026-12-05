@@ -106,6 +106,13 @@ npm run release
 
 ## 授權條款
 
-GymSuite 的 Shell 與 Scripts 採用 [MIT 授權條款](https://github.com/RubyChenHaii/gymsuite/blob/main/LICENSE)。
+GymSuite 針對原始碼與原創視覺素材採用不同的授權條款：
 
-`apps/` 目錄中的 GymReco 與 GymStats 則是各自獨立的專案，並依照各自的授權條款發布。
+| 內容                                 | 授權條款                                                                  |
+| ------------------------------------ | ------------------------------------------------------------------------- |
+| 原始碼、腳本與設定檔                 | [MIT License](https://github.com/RubyChenHaii/gymsuite/blob/main/LICENSE) |
+| 原創圖示、標誌（Logo）與視覺美術素材 | [CC BY-NC 4.0](./LICENSE-ASSETS.md)                                       |
+
+**注意：** 早期版本的 GymSuite 皆以 MIT License 發布，並未明確排除視覺素材。關於更新後的授權條款細節，請參閱 [LICENSE-ASSETS.md](LICENSE-ASSETS.md)。
+
+位於 `apps/` 目錄下的 GymReco 與 GymStats 為獨立專案，各自適用其專屬的授權條款。
